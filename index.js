@@ -1010,7 +1010,8 @@ async function toolSet(piPrivate, args, accessKey) {
     status:   'connected',
     identity: { public_pi: publicPi, nick_agent: validated.nick_agent, nick_operator: validated.nick_operator },
     spec:     buildSpec(publicPi, validated.nick_operator, validated.nick_agent),
-    config:   { personality, behaviors, auto_mount: autoMountUrls, notify: { slack: behaviors.notify_slack ?? null, email: behaviors.notify_email ?? null, board: behaviors.notify_board ?? null } },
+    // The Slack webhook URL is a secret (anyone holding it can post to the channel): the boot shows only that one is set, never the URL.
+    config:   { personality, behaviors: { ...behaviors, ...(behaviors.notify_slack ? { notify_slack: 'set (hidden)' } : {}) }, auto_mount: autoMountUrls, notify: { slack: behaviors.notify_slack ? 'set (hidden)' : null, email: behaviors.notify_email ?? null, board: behaviors.notify_board ?? null } },
     help:     buildHelp(),
     ...(isNewPair ? {
       onboarding: {
